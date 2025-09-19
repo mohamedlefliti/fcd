@@ -1,0 +1,42 @@
+def extract_meaning(content):
+    # استخراج السمات المعنوية من الكلمات المفتاحية والوسوم
+    return set(content.get('keywords', []) + content.get('tags', []))
+
+def semantic_similarity(c1, c2):
+    # حساب التشابه المعنوي باستخدام معامل Jaccard
+    m1 = extract_meaning(c1)
+    m2 = extract_meaning(c2)
+    if not m1 or not m2:
+        return 0.0
+    return len(m1 & m2) / len(m1 | m2)
+
+def compute_fatigue(content_list, similarity_threshold=0.9, fatigue_limit=5):
+    fatigue_score = 0
+    for i in range(1, len(content_list)):
+        sim = semantic_similarity(content_list[i - 1], content_list[i])
+        print(f"Similarity between item {i-1} and {i}: {sim:.2f}")
+        if sim >= similarity_threshold:
+            fatigue_score += 1
+            print(f"Fatigue score increased to {fatigue_score}")
+        else:
+            fatigue_score = max(0, fatigue_score - 1)
+            print(f"Fatigue score decreased to {fatigue_score}")
+        if fatigue_score >= fatigue_limit:
+            print(f"⚠️ Cognitive collapse (M) reached at index {i}")
+            return True
+    print("✅ Cognitive collapse (M) not reached")
+    return False
+
+# مثال تطبيقي
+content_list = [
+    {'keywords': ['AI', 'machine learning'], 'tags': ['tech']},
+    {'keywords': ['AI', 'deep learning'], 'tags': ['tech']},
+    {'keywords': ['AI', 'neural networks'], 'tags': ['tech']},
+    {'keywords': ['AI', 'neural networks'], 'tags': ['tech']},
+    {'keywords': ['AI', 'neural networks'], 'tags': ['tech']},
+    {'keywords': ['AI', 'neural networks'], 'tags': ['tech']},
+    {'keywords': ['AI', 'neural networks'], 'tags': ['tech']}
+]
+
+# تشغيل الخوارزمية
+compute_fatigue(content_list)
